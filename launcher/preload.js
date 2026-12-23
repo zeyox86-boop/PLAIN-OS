@@ -1,11 +1,10 @@
-const { contextBridge, ipcRenderer } = require('electron');
 
+const { contextBridge, ipcRenderer } = require('electron');
 const on = (channel) => (cb) => {
   const h = (_e, data) => cb(data);
   ipcRenderer.on(channel, h);
   return () => ipcRenderer.removeListener(channel, h);
 };
-
 contextBridge.exposeInMainWorld('plain', {
   window: {
     min: () => ipcRenderer.invoke('window:min'),
@@ -29,6 +28,8 @@ contextBridge.exposeInMainWorld('plain', {
     start: (payload) => ipcRenderer.invoke('download:start', payload),
     list: () => ipcRenderer.invoke('download:list'),
     cancel: (id) => ipcRenderer.invoke('download:cancel', id),
+    pin: (slug) => ipcRenderer.invoke('download:pin', slug),
+    unpin: (slug) => ipcRenderer.invoke('download:unpin', slug),
     on: on('download:event'),
   },
   hosts: {

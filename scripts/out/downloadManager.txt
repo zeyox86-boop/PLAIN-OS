@@ -1,0 +1,221 @@
+
+                    function downloadManager() {
+                        return {
+                            downloadOpen: false,
+                            isLoading: false,
+                            upgradeModalOpen: false,
+                            upgradeReason: 'access', // 'access' for access denied, 'limits' for limit exceeded
+                            limitDetails: null, // Stores limit details message when hit
+
+                            // Close upgrade modal with proper state reset
+                            closeUpgradeModal() {
+                                this.upgradeModalOpen = false;
+                                // Reset state after animation completes
+                                setTimeout(() => {
+                                    this.upgradeReason = 'access';
+                                    this.limitDetails = null;
+                                }, 200);
+                            },
+
+                            // Get CSRF token with fallback (handles SSR/CDN caching issues)
+                            getCsrfToken() {
+                                const metaTag = document.querySelector('meta[name="csrf-token"]');
+                                if (metaTag && metaTag.content) {
+                                    return metaTag.content;
+                                }
+                                // Fallback: try to get from Laravel's cookie
+                                const cookies = document.cookie.split(';');
+                                for (let cookie of cookies) {
+                                    const [name, value] = cookie.trim().split('=');
+                                    if (name === 'XSRF-TOKEN') {
+                                        return decodeURIComponent(value);
+                                    }
+                                }
+                                console.warn('CSRF token not found');
+                                return '';
+                            },
+
+                            // Enhanced Error Modal System
+                            modal: {
+                                isOpen: false,
+                                data: {},
+                                countdownInterval: null,
+                                
+                                open(data = {}) {
+                                    this.data = { ...data };
+                                    this.isOpen = true;
+                                    
+                                    // Start countdown if needed
+                                    if (data.countdown > 0) {
+                                        this.startCountdown();
+                                    }
+                                },
+                                
+                                close() {
+                                    this.isOpen = false;
+                                    this.clearCountdown();
+                                    // Reset data after animation
+                                    setTimeout(() => {
+                                        this.data = {};
+                                    }, 200);
+                                },
+                                
+                                startCountdown() {
+                                    this.data.initialCountdown = this.data.countdown;
+                                    this.countdownInterval = setInterval(() => {
+                                        if (this.data.countdown > 0) {
+                                            this.data.countdown--;
+                                        } else {
+                                            this.clearCountdown();
+                                        }
+                                    }, 1000);
+                                },
+                                
+                                clearCountdown() {
+                                    if (this.countdownInterval) {
+                                        clearInterval(this.countdownInterval);
+                                        this.countdownInterval = null;
+                                    }
+                                },
+                                
+                                formatTime(seconds) {
+                                    const mins = Math.floor(seconds / 60);
+                                    const secs = seconds % 60;
+                                    return `${mins}:${secs.toString().padStart(2, '0')}`;
+                                }
+                            },
+                            
+                            generateDownloadUrl(downloadId) {
+                                this.isLoading = true;
+
+                                // No verification happens here. This call only mints a signed
+                                // link; the challenge lives on the download page, where it
+                                // guards the step that actually resolves the file.
+                                fetch(`/generate-download-url/${downloadId}`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': this.getCsrfToken(),
+                                    },
+                                    body: JSON.stringify({})
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success && data.download_url) {
+                                        // Success - redirect to download
+                                        window.location.href = data.download_url;
+                                    } else if (this.handleGeoBlock(data)) {
+                                        // Region-based block - purpose-built modal shown
+                                    } else if (data.show_upgrade) {
+                                        // Download quota reached - prompt to subscribe.
+                                        this.downloadOpen = false;
+                                        this.upgradeReason = 'limits';
+                                        this.limitDetails = data.details || null;
+                                        this.upgradeModalOpen = true;
+                                    } else if (data.error) {
+                                        // Close download modal first
+                                        this.downloadOpen = false;
+
+                                        // Parse error for enhanced modal
+                                        this.handleError(data.error);
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Download Error:', error);
+                                    this.downloadOpen = false;
+                                    this.handleError('Unable to process download request. Please try again.');
+                                })
+                                .finally(() => {
+                                    this.isLoading = false;
+                                });
+                            },
+
+                            generateTorrentUrl(downloadId) {
+                                this.isLoading = true;
+
+                                fetch(`/generate-torrent-url/${downloadId}`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': this.getCsrfToken(),
+                                    }
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success && data.torrent_url) {
+                                        // Success - redirect to torrent download
+                                        window.location.href = data.torrent_url;
+                                    } else if (this.handleGeoBlock(data)) {
+                                        // Region-based block - purpose-built modal shown
+                                    } else if (data.show_upgrade) {
+                                        // User hit limits - prompt to subscribe
+                                        this.downloadOpen = false;
+                                        this.upgradeReason = 'limits';
+                                        this.limitDetails = data.details || null;
+                                        this.upgradeModalOpen = true;
+                                    } else if (data.error) {
+                                        // Close download modal first
+                                        this.downloadOpen = false;
+
+                                        // Handle torrent-specific errors
+                                        this.handleError(data.error, data.details || null);
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Torrent Error:', error);
+                                    this.downloadOpen = false;
+                                    this.handleError('Unable to generate torrent. Please try again.');
+                                })
+                                .finally(() => {
+                                    this.isLoading = false;
+                                });
+                            },
+                            
+                            handleGeoBlock(data) {
+                                // Response-driven access modal (correct for page-cached guests
+                                // too). Fires for any geo block, plus subscription-gated blocks
+                                // that arrive WITHOUT a geo flag (subscriber-only early access,
+                                // region-requires-subscription) — those carry modal_type
+                                // 'subscribe'. A non-geo 'restricted' (e.g. torrent globally
+                                // disabled, premium-only access level) is NOT a region block, so
+                                // let it fall through to its own plain error text.
+                                if (!data.geo_blocked && data.modal_type !== 'subscribe') {
+                                    return false;
+                                }
+
+                                this.downloadOpen = false;
+                                this.upgradeReason = data.modal_type === 'subscribe' ? 'subscribe' : 'region';
+                                this.limitDetails = null;
+                                this.upgradeModalOpen = true;
+
+                                return true;
+                            },
+
+                            handleError(errorMessage) {
+                                // Parse rate limit errors
+                                const rateLimitMatch = errorMessage.match(/wait (\d+) seconds?/i);
+                                
+                                if (rateLimitMatch) {
+                                    const seconds = parseInt(rateLimitMatch[1]);
+                                    // Show enhanced error modal for rate limits
+                                    this.modal.open({
+                                        severity: 'warning',
+                                        title: 'Rate Limited',
+                                        message: 'Too many download requests. Please wait before trying again.',
+                                        countdown: seconds,
+                                        canRetry: true
+                                    });
+                                } else {
+                                    // Show enhanced error modal for generic errors
+                                    this.modal.open({
+                                        severity: 'error',
+                                        title: 'Download Error',
+                                        message: errorMessage,
+                                        countdown: 0,
+                                        canRetry: true
+                                    });
+                                }
+                            }
+                        }
+                    }
+                

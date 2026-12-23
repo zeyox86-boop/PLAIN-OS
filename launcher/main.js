@@ -122,3 +122,21 @@ ipcMain.handle('shell:open', (_e, url) => shell.openExternal(url));
 
 ipcMain.handle('scrape:state', () => (autoScrape ? autoScrape.state() : { running: false, done: 0, total: 0, count: 0 }));
 ipcMain.handle('scrape:force', () => { if (autoScrape) autoScrape.force(); return true; });
+
+
+/* priority-ipc */
+(function registerPriorityIpc() {
+  try {
+    const electron = require('electron');
+    const dl = require('./src/main/downloader');
+    const handle = (channel, fn) => {
+      try { electron.ipcMain.removeHandler(channel); } catch (_) {}
+      electron.ipcMain.handle(channel, (_e, arg) => fn(arg));
+    };
+    handle('download:pin', (slug) => dl.pin(slug));
+    handle('download:unpin', (slug) => dl.unpin(slug));
+    console.log('[priority-ipc] handlers enregistres');
+  } catch (e) {
+    console.error('[priority-ipc]', e && e.message);
+  }
+})();

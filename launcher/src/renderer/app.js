@@ -359,23 +359,42 @@ function renderLibrary() {
 
 function renderDownloads() {
   const root = $('#view-downloads');
-  const dl = state.downloads || [];
+  const dl = (state.downloads || []).slice().sort((a, b) => {
+    const ra = (a.rank == null ? 9999 : a.rank);
+    const rb = (b.rank == null ? 9999 : b.rank);
+    return ra - rb;
+  });
   if (!dl.length) {
-    root.innerHTML = emptyHtml('Aucun téléchargement', 'Lance une installation depuis une fiche de jeu.');
+    root.innerHTML = emptyHtml('Aucun telechargement', 'Lance une installation depuis une fiche de jeu.');
     return;
   }
-  root.innerHTML = '<div class="page-head"><h1>Téléchargements</h1></div><div style="padding:0 34px">' +
-    dl.map((j) =>
-      '<div class="dl-item">' +
-        '<div class="grow"><h4>' + esc(j.title) + '</h4>' +
-        '<div class="bar"><div style="width:' + (j.progress || 0) + '%"></div></div>' +
-        '<div class="dl-status">' + esc(j.status) + (j.error ? ' — ' + esc(j.error) : '') + '</div></div>' +
+  root.innerHTML = '<div class="page-head"><h1>Telechargements</h1></div><div style="padding:0 34px">' +
+    dl.map((j) => {
+      const pct = Math.max(0, Math.min(100, Math.round(j.progress || 0)));
+      const label = j.active
+        ? (j.status === 'downloading' ? (pct + '%') : j.status)
+        : ('file #' + (j.rank == null ? '?' : j.rank));
+      return '<div class="dl-row">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div class="dl-host">' + esc(j.title || j.slug) + ' <span style="opacity:.55">- ' + esc(label) + '</span></div>' +
+          '<div class="dl-label">' + esc((j.host || '') + (j.error ? ' - ' + j.error : '')) + '</div>' +
+          '<div style="height:6px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:8px;overflow:hidden">' +
+            '<div style="height:100%;width:' + pct + '%;background:#7c5cff;transition:width .15s"></div>' +
+          '</div>' +
+        '</div>' +
+        (!j.active && j.status === 'pending' && j.rank !== 1
+          ? '<button class="btn" data-pin="' + esc(j.slug) + '">Jouer en 1er</button>'
+          : '') +
         '<button class="btn ghost" data-cancel="' + j.id + '">Annuler</button>' +
-      '</div>'
-    ).join('') + '</div>';
-
+      '</div>';
+    }).join('') +
+  '</div>';
   $$('[data-cancel]', root).forEach((b) => b.addEventListener('click', async () => {
     await window.plain.download.cancel(Number(b.dataset.cancel));
+  }));
+  $$('[data-pin]', root).forEach((b) => b.addEventListener('click', async () => {
+    await window.plain.download.pin(b.dataset.pin);
+    toast('Passe en 1er : ' + b.dataset.pin);
   }));
 }
 
@@ -412,7 +431,7 @@ function renderDetail() {
         '</div>' +
         '<div class="detail-actions">' +
           (g.downloads && g.downloads.length
-            ? '<button class="btn" id="btn-install">Installer</button>'
+            ? '<button class="btn" id="btn-install">Installer</button>' + '<button class="btn ghost" data-pin-detail="' + esc(g.slug) + '">Jouer en 1er</button>'
             : '<button class="btn ghost" disabled>Pas de lien</button>') +
           '<button class="btn ghost" id="btn-import">J\'ai déjà les fichiers</button>' +
         '</div>' +
@@ -552,3 +571,29 @@ async function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+
+/* pin-delegated */
+document.addEventListener('click', async (ev) => {
+  const t = (ev.target && ev.target.closest) ? ev.target.closest('[data-pin-detail]') : null;
+  if (!t) return;
+  const slug = t.getAttribute('data-pin-detail');
+  const games = (state && state.catalog && state.catalog.games) || [];
+  const g = games.find((x) => x.slug === slug);
+  if (!g) return;
+  const queued = (state.downloads || []).find(
+    (j) => j.slug === slug && j.status !== 'done' && j.status !== 'error'
+  );
+  if (queued) {
+    await window.plain.download.pin(slug);
+    toast('Priorite : ' + g.title);
+    return;
+  }
+  const dls = g.downloads || [];
+  if (!dls.length) { toast('Pas de lien pour ce jeu'); return; }
+  const pick = dls.slice().sort((a, b) => hostRank(b.host) - hostRank(a.host))[0];
+  await window.plain.download.start({
+    slug: g.slug, title: g.title, url: pick.url, host: pick.host, pin: true,
+  });
+  toast('Telechargement prioritaire : ' + g.title);
+});
