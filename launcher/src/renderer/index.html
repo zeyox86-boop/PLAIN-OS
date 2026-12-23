@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>PLAIN Console</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="app">
+  <div class="titlebar">
+    <div class="tb-nav">
+      <button id="btn-back" title="Retour">←</button>
+      <button id="btn-forward" title="Avancer">→</button>
+    </div>
+    <div class="tb-search">
+      <input id="search-input" type="text" placeholder="Rechercher parmi les jeux"/>
+      <span class="tb-search-kbd">Ctrl K</span>
+    </div>
+    <div class="tb-actions">
+      <button id="btn-min" title="Minimiser">─</button>
+      <button id="btn-max" title="Maximiser">▢</button>
+      <button id="btn-close" title="Fermer" class="danger">✕</button>
+    </div>
+  </div>
+  <div class="body">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">◆</span>
+        <span class="brand-name">PLAIN<span class="brand-accent">CONSOLE</span></span>
+      </div>
+      <nav class="nav">
+        <a data-route="home" class="nav-item active"><span class="ni">⌂</span>Accueil</a>
+        <a data-route="browse" class="nav-item"><span class="ni">☰</span>Parcourir</a>
+        <a data-route="library" class="nav-item"><span class="ni">▤</span>Bibliothèque</a>
+        <a data-route="downloads" class="nav-item"><span class="ni">⇩</span>Téléchargements</a>
+      </nav>
+      <div class="installed-block">
+        <div class="installed-title">Installés <span id="installed-count">0</span></div>
+        <div id="installed-list" class="installed-list"></div>
+      </div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <div id="download-bar-root"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
