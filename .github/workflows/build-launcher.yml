@@ -3,6 +3,10 @@ name: Build launcher
 on:
   push:
     branches: [main]
+    paths:
+      - 'launcher/**'
+      - 'catalog/catalog.json'
+      - '.github/workflows/build-launcher.yml'
   workflow_dispatch:
 
 permissions:
@@ -23,20 +27,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 20
+      - name: Setup Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Sync catalog into launcher/data
         run: |
           New-Item -ItemType Directory -Force -Path launcher/data | Out-Null
           if (-not (Test-Path catalog/catalog.json)) { Write-Error "catalog/catalog.json introuvable"; exit 1 }
           Copy-Item catalog/catalog.json launcher/data/catalog.json -Force
-          $j = Get-Content launcher/data/catalog.json -Raw | ConvertFrom-Json
+          $n = node -p "require('./launcher/data/catalog.json').games.length"
           $mb = [math]::Round((Get-Item launcher/data/catalog.json).Length / 1MB, 1)
-          Write-Host "catalog count: $($j.count) | size: $mb MB"
-          if ([int]$j.count -lt 100) { Write-Error "catalogue trop petit ($($j.count) jeux) -> build annule" }
+          Write-Host "catalog count: $n | size: $mb MB"
+          if ([int]$n -lt 100) { Write-Error "catalogue trop petit ($n jeux) -> build annule"; exit 1 }
+
+      - name: Sanity check launcher
+        run: |
+          if (-not (Test-Path launcher/package.json)) { Write-Error "launcher/package.json manquant"; exit 1 }
+          if (-not (Test-Path launcher/src/main/catalog.js)) { Write-Error "launcher/src/main/catalog.js manquant"; exit 1 }
+          if (-not (Test-Path launcher/main.js)) { Write-Error "launcher/main.js manquant"; exit 1 }
+          Get-Content launcher/package.json
 
       - name: Write electron-builder config
         run: |
@@ -56,29 +67,28 @@ jobs:
 
       - name: Install dependencies
         working-directory: launcher
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: |
           npm install --foreground-scripts --no-audit --no-fund
-          npm install -D electron-builder@^24.13.3 --no-audit --no-fund
+          npm install -D electron-builder@24.13.3 --no-audit --no-fund
 
       - name: Build portable exe
         working-directory: launcher
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npx electron-builder --config electron-builder.json --win portable
+          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: 'true'
+        run: npx electron-builder --config electron-builder.json --win portable --publish never
 
       - name: Verify catalog inside bundle
         working-directory: launcher
         run: |
           $found = Get-ChildItem dist -Recurse -Filter catalog.json -ErrorAction SilentlyContinue
-          if (-not $found) { Write-Error "catalog.json absent du bundle" }
+          if (-not $found) { Write-Error "catalog.json absent du bundle"; exit 1 }
           $found | ForEach-Object { Write-Host ("{0}   {1:N1} MB" -f $_.FullName, ($_.Length/1MB)) }
 
       - name: List output
         working-directory: launcher
         run: |
-          if (Test-Path dist) { Get-ChildItem dist -Recurse -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} } else { Write-Error "dist/ absent" }
+          if (Test-Path dist) { Get-ChildItem dist -Recurse -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} } else { Write-Error "dist/ absent"; exit 1 }
 
       - name: Upload portable exe
         uses: actions/upload-artifact@v4
