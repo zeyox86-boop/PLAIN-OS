@@ -1,0 +1,84 @@
+name: Build launcher
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-launcher-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync catalog into launcher/data
+        run: |
+          New-Item -ItemType Directory -Force -Path launcher/data | Out-Null
+          if (-not (Test-Path catalog/catalog.json)) {
+            Write-Error "catalog/catalog.json introuvable"
+            exit 1
+          }
+          Copy-Item catalog/catalog.json launcher/data/catalog.json -Force
+          $j = Get-Content launcher/data/catalog.json -Raw | ConvertFrom-Json
+          Write-Host ("catalog count: {0}" -f $j.count)
+          Write-Host ("catalog size : {0:N1} MB" -f ((Get-Item launcher/data/catalog.json).Length / 1MB))
+
+      - name: Write electron-builder config
+        run: |
+          $cfg = @'
+          {
+            "appId": "com.plainconsole.launcher",
+            "productName": "PLAIN CONSOLE",
+            "directories": { "output": "dist" },
+            "asar": false,
+            "files": ["main.js", "preload.js", "data/**/*", "src/**/*", "package.json"],
+            "win": { "target": ["portable"] },
+            "portable": { "artifactName": "PLAIN-CONSOLE-${version}-portable.exe" }
+          }
+          '@
+          Set-Content -Path launcher/electron-builder.json -Value $cfg -Encoding UTF8
+
+      - name: Install dependencies
+        working-directory: launcher
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          npm install --foreground-scripts --no-audit --no-fund
+          npm install -D electron-builder@^24.13.3 --no-audit --no-fund
+
+      - name: Build portable exe
+        working-directory: launcher
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --config electron-builder.json --win portable
+
+      - name: List output
+        working-directory: launcher
+        run: |
+          if (Test-Path dist) { Get-ChildItem dist -Recurse -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} }
+          else { Write-Error "dist/ absent" }
+
+      - name: Upload portable exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PLAIN-CONSOLE-portable
+          path: launcher/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
