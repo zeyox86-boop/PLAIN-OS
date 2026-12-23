@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         shell: pwsh
@@ -31,14 +31,12 @@ jobs:
       - name: Sync catalog into launcher/data
         run: |
           New-Item -ItemType Directory -Force -Path launcher/data | Out-Null
-          if (-not (Test-Path catalog/catalog.json)) {
-            Write-Error "catalog/catalog.json introuvable"
-            exit 1
-          }
+          if (-not (Test-Path catalog/catalog.json)) { Write-Error "catalog/catalog.json introuvable"; exit 1 }
           Copy-Item catalog/catalog.json launcher/data/catalog.json -Force
           $j = Get-Content launcher/data/catalog.json -Raw | ConvertFrom-Json
-          Write-Host ("catalog count: {0}" -f $j.count)
-          Write-Host ("catalog size : {0:N1} MB" -f ((Get-Item launcher/data/catalog.json).Length / 1MB))
+          $mb = [math]::Round((Get-Item launcher/data/catalog.json).Length / 1MB, 1)
+          Write-Host "catalog count: $($j.count) | size: $mb MB"
+          if ([int]$j.count -lt 100) { Write-Error "catalogue trop petit ($($j.count) jeux) -> build annule" }
 
       - name: Write electron-builder config
         run: |
@@ -48,7 +46,8 @@ jobs:
             "productName": "PLAIN CONSOLE",
             "directories": { "output": "dist" },
             "asar": false,
-            "files": ["main.js", "preload.js", "data/**/*", "src/**/*", "package.json"],
+            "files": ["main.js", "preload.js", "src/**/*", "package.json"],
+            "extraResources": [{ "from": "data/catalog.json", "to": "catalog.json" }],
             "win": { "target": ["portable"] },
             "portable": { "artifactName": "PLAIN-CONSOLE-${version}-portable.exe" }
           }
@@ -69,11 +68,17 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --config electron-builder.json --win portable
 
+      - name: Verify catalog inside bundle
+        working-directory: launcher
+        run: |
+          $found = Get-ChildItem dist -Recurse -Filter catalog.json -ErrorAction SilentlyContinue
+          if (-not $found) { Write-Error "catalog.json absent du bundle" }
+          $found | ForEach-Object { Write-Host ("{0}   {1:N1} MB" -f $_.FullName, ($_.Length/1MB)) }
+
       - name: List output
         working-directory: launcher
         run: |
-          if (Test-Path dist) { Get-ChildItem dist -Recurse -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} }
-          else { Write-Error "dist/ absent" }
+          if (Test-Path dist) { Get-ChildItem dist -Recurse -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} } else { Write-Error "dist/ absent" }
 
       - name: Upload portable exe
         uses: actions/upload-artifact@v4
