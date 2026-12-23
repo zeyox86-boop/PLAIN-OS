@@ -1,0 +1,37 @@
+{
+  "scraped_at": "2026-12-23T16:50:44Z",
+  "count": 28,
+  "sources": {
+    "steamrip": {
+      "base": "https://steamrip.com",
+      "links": 57,
+      "kept": 28,
+      "skipped": 29
+    },
+    "ankergames": {
+      "base": "https://ankergames.com",
+      "links": 36,
+      "kept": 0,
+      "skipped": 36
+    }
+  },
+  "anker_tld": "https://ankergames.com",
+  "failures": [
+    "https://www.ankergames.de/puzzle/gutscheinpuzzle",
+    "https://www.ankergames.de/sei-dein-spiel/spielbretter-faltbar/funktionelle-spielbretter",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/spiel-und-handkarten/spielkaertchen",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/lernkarten/karten-fuer-schule-und-unterricht",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/memokarten/blackmorry",
+    "https://www.ankergames.de/puzzle/einladungspuzzle",
+    "https://www.ankergames.de/sei-dein-spiel/spielbretter-faltbar/edel-und-schick-spielbretter-ohne-sichtbare-schnittkanten",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/lernkarten/coaching-karten",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/spiel-und-handkarten/handkarten",
+    "https://www.ankergames.de/puzzle/standardpuzzel",
+    "https://www.ankergames.de/sei-dein-spiel/spielbretter-faltbar/alle-arten-von-spielbrettern-anzeigen",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/memokarten/twinmorry",
+    "https://www.ankergames.de/sei-dein-spiel/spielkarten/lernkarten",
+    "https://www.ankergames.de/sei-dein-spiel/spielbretter-faltbar",
+    "https://www.ankergames.de/agb"
+  ],
+  "elapsed_s": 195.1
+}
