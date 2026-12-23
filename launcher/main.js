@@ -140,3 +140,10 @@ ipcMain.handle('scrape:force', () => { if (autoScrape) autoScrape.force(); retur
     console.error('[priority-ipc]', e && e.message);
   }
 })();
+
+/* ---- background install (tray) ---- */
+try {
+  require('./src/main/background').init();
+} catch (err) {
+  console.error('[background]', err);
+}
