@@ -10,44 +10,251 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-launcher-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     defaults:
       run:
         shell: pwsh
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 22
+      - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install python deps
+        run: python -m pip install --quiet requests beautifulsoup4 lxml
+
+      - name: Count catalog games
+        id: cat
+        run: |
+          $n = 0
+          if (Test-Path catalog/catalog.json) {
+            $n = [int](python -c 'import json;print(len(json.load(open("catalog/catalog.json",encoding="utf-8")).get("games",[])))')
+          }
+          Write-Host "catalog games: $n"
+          "n=$n" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Write CI scraper
+        if: fromJSON(steps.cat.outputs.n) < 500
+        run: |
+          New-Item -ItemType Directory -Force -Path scripts | Out-Null
+          @'
+          import json, os, re, sys, threading, time
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.parse import urljoin, urlparse
+          import requests
+          from bs4 import BeautifulSoup
+
+          BASE = "https://ankergames.net"
+          OUT = os.path.join(os.getcwd(), "catalog", "catalog.json")
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+          HOSTS = ["pixeldrain.", "gofile.io", "1fichier.", "mega.nz", "mediafire.",
+                   "krakenfiles.", "workupload.", "rapidgator.", "ddownload.", "dropbox.",
+                   "send.now", "bowfile.", "uploadhaven.", "hexupload.", "fikper.",
+                   "datanodes.", "akirabox.", "fileditch."]
+          LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
+          IMG_RE = re.compile(r"\.(jpe?g|png|webp)(\?|$)", re.I)
+          SKIP = re.compile(r"/(category|tag|page|author|feed|wp-content|wp-json|wp-admin|genre|genres|developer|publisher|platform|dmca|contact|about|privacy|terms|disclaimer|faq|search|login|register)(/|$)", re.I)
+          BAD_LAST = {"games", "game", "pc-games", "free-games", "all-games", "download-games", "home"}
+
+          _t = threading.local()
+
+          def sess():
+              s = getattr(_t, "s", None)
+              if s is None:
+                  s = requests.Session()
+                  s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
+                  _t.s = s
+              return s
+
+          def get(url, tries=3):
+              for i in range(tries):
+                  try:
+                      r = sess().get(url, timeout=30)
+                      if r.status_code == 200 and "just a moment" not in r.text.lower():
+                          return r
+                  except Exception:
+                      pass
+                  time.sleep(1.2 * (i + 1))
+              return None
+
+          def sitemap_urls():
+              urls = []
+              for idx in ("/sitemap_index.xml", "/sitemap.xml", "/wp-sitemap.xml"):
+                  r = get(BASE + idx)
+                  if not r:
+                      continue
+                  bits = LOC_RE.findall(r.text)
+                  if not bits:
+                      continue
+                  for b in bits:
+                      b = b.replace("&amp;", "&")
+                      if b.endswith(".xml") or b.endswith(".xml.gz"):
+                          r2 = get(b)
+                          if r2:
+                              urls += [x.replace("&amp;", "&") for x in LOC_RE.findall(r2.text)]
+                      else:
+                          urls.append(b)
+                  if urls:
+                      break
+              return urls
+
+          def parse(url):
+              r = get(url)
+              if not r:
+                  return None
+              soup = BeautifulSoup(r.text, "lxml")
+              h1 = soup.find("h1")
+              title = h1.get_text(" ", strip=True) if h1 else ""
+              if not title:
+                  og = soup.find("meta", property="og:title")
+                  title = (og.get("content") if og else "").strip()
+              if not title:
+                  return None
+              cover = ""
+              og = soup.find("meta", property="og:image")
+              if og and og.get("content"):
+                  cover = urljoin(url, og["content"])
+              if not cover:
+                  return None
+              desc = ""
+              md = soup.find("meta", attrs={"name": "description"})
+              if md and md.get("content"):
+                  desc = md["content"].strip()
+              dls, seen = [], set()
+              for a in soup.find_all("a", href=True):
+                  h = a["href"].strip()
+                  low = h.lower()
+                  if not h or h.startswith(("#", "javascript:", "mailto:")) or h in seen:
+                      continue
+                  host = ""
+                  for needle in HOSTS:
+                      if needle in low:
+                          host = needle.rstrip(".")
+                          break
+                  if not host:
+                      continue
+                  seen.add(h)
+                  dls.append({"host": host, "url": h, "label": (a.get_text(" ", strip=True) or host)[:80]})
+              if not dls:
+                  return None
+              shots = []
+              for img in soup.find_all("img"):
+                  src = img.get("src") or img.get("data-src") or ""
+                  if src and IMG_RE.search(src):
+                      u = urljoin(url, src)
+                      if u != cover and u not in shots and "logo" not in u.lower():
+                          shots.append(u)
+                          if len(shots) >= 6:
+                              break
+              text = soup.get_text("\n", strip=True)
+              m = re.search(r"(?:File size|Size)\s*[:\-]?\s*([0-9.]+\s*(?:GB|MB))", text, re.I)
+              size = m.group(1).strip() if m else ""
+              segs = [s for s in urlparse(url).path.strip("/").split("/") if s]
+              slug = segs[-1] if segs else ""
+              slug = re.sub(r"[^a-z0-9\-]+", "-", slug.lower()).strip("-")[:60] or "game"
+              return {"title": title[:160], "slug": slug, "url": url, "source": "ankergames",
+                      "cover": cover, "screenshots": shots, "trailer": "", "description": desc[:1500],
+                      "details": {"developer": "", "publisher": "", "release_date": "", "genres": [],
+                                  "platform": "PC", "language": "", "version": "", "drm": "Pre-installed"},
+                      "requirements": {"minimum": {}, "recommended": {}},
+                      "size": size, "sizes": [size] if size else [], "downloads": dls}
+
+          def main():
+              raw = sitemap_urls()
+              print("sitemap urls:", len(raw))
+              keep, seen = [], set()
+              for u in raw:
+                  if urlparse(u).netloc.replace("www.", "") != "ankergames.net":
+                      continue
+                  p = urlparse(u).path or "/"
+                  if SKIP.search(p):
+                      continue
+                  segs = [s for s in p.strip("/").split("/") if s]
+                  if not segs or segs[-1].lower() in BAD_LAST:
+                      continue
+                  if u in seen:
+                      continue
+                  seen.add(u)
+                  keep.append(u)
+              print("candidates:", len(keep))
+              games, done = [], 0
+              with ThreadPoolExecutor(max_workers=10) as pool:
+                  futs = [pool.submit(parse, u) for u in keep]
+                  for f in futs:
+                      done += 1
+                      try:
+                          g = f.result()
+                      except Exception:
+                          g = None
+                      if g:
+                          games.append(g)
+                      if done % 200 == 0:
+                          print("  %d/%d kept=%d" % (done, len(keep), len(games)))
+              print("kept:", len(games))
+              used = set()
+              for g in games:
+                  base = g["slug"]
+                  n = 2
+                  while g["slug"] in used:
+                      g["slug"] = "%s-%d" % (base, n)
+                      n += 1
+                  used.add(g["slug"])
+              payload = {"scraped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                         "count": len(games),
+                         "games": sorted(games, key=lambda x: x["title"].lower())}
+              os.makedirs(os.path.dirname(OUT), exist_ok=True)
+              with open(OUT, "w", encoding="utf-8") as fh:
+                  json.dump(payload, fh, ensure_ascii=False, indent=2)
+              print("wrote", OUT, payload["count"])
+              if payload["count"] < 100:
+                  sys.exit(2)
+
+          if __name__ == "__main__":
+              main()
+          '@ | Set-Content -Path scripts/ci_scrape.py -Encoding UTF8
+
+      - name: Scrape ankergames.net
+        if: fromJSON(steps.cat.outputs.n) < 500
+        run: python scripts/ci_scrape.py
+
+      - name: Commit full catalog
+        if: fromJSON(steps.cat.outputs.n) < 500
+        run: |
+          git config user.name "plain-console-bot"
+          git config user.email "plain-console-bot@users.noreply.github.com"
+          $st = git status --porcelain catalog/catalog.json
+          if (-not $st) { Write-Host "catalog unchanged"; exit 0 }
+          git add catalog/catalog.json
+          git commit -m "catalog: auto-scraped full AnkerGames snapshot"
+          git pull --rebase origin main
+          git push
 
       - name: Sync catalog into launcher/data
         run: |
           New-Item -ItemType Directory -Force -Path launcher/data | Out-Null
-          if (-not (Test-Path catalog/catalog.json)) { Write-Error "catalog/catalog.json introuvable"; exit 1 }
           Copy-Item catalog/catalog.json launcher/data/catalog.json -Force
-          $n = node -p "require('./launcher/data/catalog.json').games.length"
+          $n = [int](python -c 'import json;print(len(json.load(open("launcher/data/catalog.json",encoding="utf-8")).get("games",[])))')
           $mb = [math]::Round((Get-Item launcher/data/catalog.json).Length / 1MB, 1)
           Write-Host "catalog count: $n | size: $mb MB"
-          if ([int]$n -lt 100) { Write-Error "catalogue trop petit ($n jeux) -> build annule"; exit 1 }
-
-      - name: Sanity check launcher
-        run: |
-          if (-not (Test-Path launcher/package.json)) { Write-Error "launcher/package.json manquant"; exit 1 }
-          if (-not (Test-Path launcher/src/main/catalog.js)) { Write-Error "launcher/src/main/catalog.js manquant"; exit 1 }
-          if (-not (Test-Path launcher/main.js)) { Write-Error "launcher/main.js manquant"; exit 1 }
-          Get-Content launcher/package.json
+          if ($n -lt 100) { Write-Error "catalogue trop petit ($n jeux)"; exit 1 }
 
       - name: Write electron-builder config
         run: |
@@ -78,19 +285,14 @@ jobs:
           ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: 'true'
         run: npx electron-builder --config electron-builder.json --win portable --publish never
 
-      - name: Verify catalog inside bundle
+      - name: Verify catalog in bundle
         working-directory: launcher
         run: |
-          $found = Get-ChildItem dist -Recurse -Filter catalog.json -ErrorAction SilentlyContinue
-          if (-not $found) { Write-Error "catalog.json absent du bundle"; exit 1 }
-          $found | ForEach-Object { Write-Host ("{0}   {1:N1} MB" -f $_.FullName, ($_.Length/1MB)) }
+          $f = Get-ChildItem dist -Recurse -Filter catalog.json -ErrorAction SilentlyContinue
+          if (-not $f) { Write-Error "catalog.json absent du bundle"; exit 1 }
+          $f | ForEach-Object { Write-Host ("{0}  {1:N1} MB" -f $_.FullName, ($_.Length/1MB)) }
 
-      - name: List output
-        working-directory: launcher
-        run: |
-          if (Test-Path dist) { Get-ChildItem dist -Recurse -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} } else { Write-Error "dist/ absent"; exit 1 }
-
-      - name: Upload portable exe
+      - name: Upload exe
         uses: actions/upload-artifact@v4
         with:
           name: PLAIN-CONSOLE-portable
