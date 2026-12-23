@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: https:; img-src * data: blob:; media-src *">
+<title>PLAIN CONSOLE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="titlebar">
+    <div class="tb-left">
+      <button id="nav-back" class="icon-btn" title="Retour">&#8249;</button>
+      <button id="nav-fwd" class="icon-btn" title="Avancer">&#8250;</button>
+    </div>
+    <div class="tb-search">
+      <input id="search" type="text" placeholder="Rechercher parmi les jeux" autocomplete="off" spellcheck="false">
+      <span class="kbd">Ctrl K</span>
+    </div>
+    <div class="tb-right">
+      <button id="win-min" class="icon-btn" title="Reduire">&#9472;</button>
+      <button id="win-max" class="icon-btn" title="Agrandir">&#9723;</button>
+      <button id="win-close" class="icon-btn danger" title="Fermer">&#10005;</button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">&#9670;</span> PLAIN CONSOLE</div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="home"><span class="ni-ico">&#9635;</span> Accueil</button>
+      <button class="nav-item" data-view="browse"><span class="ni-ico">&#9776;</span> Parcourir</button>
+      <button class="nav-item" data-view="library"><span class="ni-ico">&#9636;</span> Bibliotheque</button>
+      <button class="nav-item" data-view="downloads"><span class="ni-ico">&#8681;</span> Telechargements</button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-title">INSTALLES <span id="installed-count">0</span></div>
+      <div id="installed-list" class="installed-list"></div>
+    </div>
+  </aside>
+
+  <main class="content" id="content">
+    <section id="view-home" class="view"></section>
+    <section id="view-browse" class="view hidden"></section>
+    <section id="view-library" class="view hidden"></section>
+    <section id="view-downloads" class="view hidden"></section>
+    <section id="view-detail" class="view hidden"></section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="boot" class="boot hidden">
+  <div class="boot-card">
+    <div class="boot-brand">&#9670; PLAIN CONSOLE</div>
+    <h1 id="boot-title">Preparation du catalogue</h1>
+    <p id="boot-sub">Recuperation de tous les jeux AnkerGames</p>
+    <div class="boot-bar"><div id="boot-fill" class="boot-fill"></div></div>
+    <div class="boot-meta">
+      <span id="boot-count">0 / 2800 jeux</span>
+      <span id="boot-eta">&mdash;</span>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

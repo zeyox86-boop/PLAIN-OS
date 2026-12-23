@@ -1,0 +1,16 @@
+{
+  "name": "plain-console",
+  "version": "1.0.0",
+  "description": "PLAIN CONSOLE - game launcher",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "dependencies": {
+    "7zip-bin": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "32.2.0"
+  }
+}
