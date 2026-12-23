@@ -1,0 +1,17 @@
+{
+  "name": "plain-console",
+  "productName": "PLAIN Console",
+  "version": "1.0.0",
+  "description": "Launcher PLAIN Console — catalogue + téléchargement + lancement.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "dependencies": {
+    "7zip-bin": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0"
+  }
+}
