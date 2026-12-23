@@ -4,3 +4,5 @@ dist/
 .DS_Store
 Thumbs.db
 *.exe
+__pycache__/
+scripts/out/
