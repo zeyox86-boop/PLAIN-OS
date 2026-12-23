@@ -1,0 +1,831 @@
+{
+  "mods": [
+    {
+      "id": "iw4x",
+      "name": "IW4x",
+      "tagline": "Multijoueur de Modern Warfare 2, serveurs communautaires",
+      "gameTitle": "Call of Duty Modern Warfare 2",
+      "gameExeHints": [
+        "iw4mp",
+        "iw4sp"
+      ],
+      "externalDirs": null,
+      "preferredGameExeNames": [],
+      "modExeNames": [
+        "iw4x.exe"
+      ],
+      "requiredFiles": [
+        "iw4x.exe"
+      ],
+      "party": {
+        "port": 28960,
+        "launchMode": "devmap",
+        "devmapArgs": [
+          "-nointro",
+          "+set",
+          "scr_war_timelimit",
+          "{timelimit}",
+          "+set",
+          "scr_war_scorelimit",
+          "{scorelimit}",
+          "+devmap",
+          "{map}"
+        ],
+        "defaultMap": "mp_rust",
+        "defaultTimelimit": 0,
+        "defaultScorelimit": 250,
+        "maps": [
+          {
+            "id": "mp_afghan",
+            "name": "Afghan",
+            "theme": "desert",
+            "image": "assets/maps/mp_afghan.jpg"
+          },
+          {
+            "id": "mp_derail",
+            "name": "Derail",
+            "theme": "snow",
+            "image": "assets/maps/mp_derail.jpg"
+          },
+          {
+            "id": "mp_estate",
+            "name": "Estate",
+            "theme": "forest",
+            "image": "assets/maps/mp_estate.jpg"
+          },
+          {
+            "id": "mp_favela",
+            "name": "Favela",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_favela.jpg"
+          },
+          {
+            "id": "mp_highrise",
+            "name": "Highrise",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_highrise.jpg"
+          },
+          {
+            "id": "mp_invasion",
+            "name": "Invasion",
+            "theme": "desert-urban",
+            "image": "assets/maps/mp_invasion.jpg"
+          },
+          {
+            "id": "mp_checkpoint",
+            "name": "Karachi",
+            "theme": "desert-urban",
+            "image": "assets/maps/mp_checkpoint.jpg"
+          },
+          {
+            "id": "mp_quarry",
+            "name": "Quarry",
+            "theme": "industrial",
+            "image": "assets/maps/mp_quarry.jpg"
+          },
+          {
+            "id": "mp_rundown",
+            "name": "Rundown",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_rundown.jpg"
+          },
+          {
+            "id": "mp_rust",
+            "name": "Rust",
+            "theme": "desert",
+            "image": "assets/maps/mp_rust.jpg"
+          },
+          {
+            "id": "mp_boneyard",
+            "name": "Scrapyard",
+            "theme": "industrial",
+            "image": "assets/maps/mp_boneyard.jpg"
+          },
+          {
+            "id": "mp_nightshift",
+            "name": "Skidrow",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_nightshift.jpg"
+          },
+          {
+            "id": "mp_subbase",
+            "name": "Sub Base",
+            "theme": "snow",
+            "image": "assets/maps/mp_subbase.jpg"
+          },
+          {
+            "id": "mp_terminal",
+            "name": "Terminal",
+            "theme": "urban",
+            "image": "assets/maps/mp_terminal.jpg"
+          },
+          {
+            "id": "mp_underpass",
+            "name": "Underpass",
+            "theme": "urban",
+            "image": "assets/maps/mp_underpass.jpg"
+          },
+          {
+            "id": "mp_brecourt",
+            "name": "Wasteland",
+            "theme": "snow",
+            "image": "assets/maps/mp_brecourt.jpg"
+          }
+        ],
+        "hostArgs": [
+          "-dedicated",
+          "+set",
+          "sv_lanonly",
+          "1",
+          "+set",
+          "net_port",
+          "{port}",
+          "+exec",
+          "partyserver.cfg",
+          "+map_rotate"
+        ],
+        "joinArgs": [
+          "-nointro",
+          "+connect",
+          "{ip}:{port}"
+        ]
+      }
+    },
+    {
+      "id": "h1-mod",
+      "name": "H1-Mod",
+      "tagline": "Modern Warfare Remastered en multijoueur communautaire",
+      "gameTitle": "Call of Duty Modern Warfare Remastered",
+      "gameExeHints": [
+        "h1_mp64_ship",
+        "h1_sp64_ship",
+        "h1_mp64",
+        "h1_sp64"
+      ],
+      "externalDirs": null,
+      "preferredGameExeNames": [],
+      "modExeNames": [
+        "h1-mod.exe"
+      ],
+      "requiredFiles": [
+        "h1-mod.exe"
+      ],
+      "party": {
+        "port": 3074,
+        "launchMode": "devmap",
+        "devmapArgs": [
+          "-multiplayer",
+          "+set",
+          "net_port",
+          "{port}",
+          "+devmap",
+          "{map}"
+        ],
+        "defaultMap": "mp_crash",
+        "defaultTimelimit": 0,
+        "defaultScorelimit": 250,
+        "maps": [
+          {
+            "id": "mp_backlot",
+            "name": "Backlot",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_backlot.jpg"
+          },
+          {
+            "id": "mp_bloc",
+            "name": "Bloc",
+            "theme": "industrial",
+            "image": "assets/maps/mp_bloc.jpg"
+          },
+          {
+            "id": "mp_bog",
+            "name": "Bog",
+            "theme": "forest",
+            "image": "assets/maps/mp_bog.jpg"
+          },
+          {
+            "id": "mp_bog_summer",
+            "name": "Bog Summer",
+            "theme": "forest",
+            "image": "assets/maps/mp_bog_summer.jpg"
+          },
+          {
+            "id": "mp_broadcast",
+            "name": "Broadcast",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_broadcast.jpg"
+          },
+          {
+            "id": "mp_carentan",
+            "name": "Carentan",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_carentan.jpg"
+          },
+          {
+            "id": "mp_cargoship",
+            "name": "Cargoship",
+            "theme": "industrial",
+            "image": "assets/maps/mp_cargoship.jpg"
+          },
+          {
+            "id": "mp_citystreets",
+            "name": "Chinatown",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_citystreets.jpg"
+          },
+          {
+            "id": "mp_convoy",
+            "name": "Convoy",
+            "theme": "desert",
+            "image": "assets/maps/mp_convoy.jpg"
+          },
+          {
+            "id": "mp_countdown",
+            "name": "Countdown",
+            "theme": "desert",
+            "image": "assets/maps/mp_countdown.jpg"
+          },
+          {
+            "id": "mp_crash",
+            "name": "Crash",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_crash.jpg"
+          },
+          {
+            "id": "mp_crash_snow",
+            "name": "Crash Winter",
+            "theme": "snow",
+            "image": "assets/maps/mp_crash_snow.jpg"
+          },
+          {
+            "id": "mp_creek",
+            "name": "Creek",
+            "theme": "forest",
+            "image": "assets/maps/mp_creek.jpg"
+          },
+          {
+            "id": "mp_crossfire",
+            "name": "Crossfire",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_crossfire.jpg"
+          },
+          {
+            "id": "mp_farm",
+            "name": "Farm",
+            "theme": "forest",
+            "image": "assets/maps/mp_farm.jpg"
+          },
+          {
+            "id": "mp_farm_spring",
+            "name": "Farm Spring",
+            "theme": "forest",
+            "image": "assets/maps/mp_farm_spring.jpg"
+          },
+          {
+            "id": "mp_killhouse",
+            "name": "Killhouse",
+            "theme": "industrial",
+            "image": "assets/maps/mp_killhouse.jpg"
+          },
+          {
+            "id": "mp_overgrown",
+            "name": "Overgrown",
+            "theme": "forest",
+            "image": "assets/maps/mp_overgrown.jpg"
+          },
+          {
+            "id": "mp_pipeline",
+            "name": "Pipeline",
+            "theme": "industrial",
+            "image": "assets/maps/mp_pipeline.jpg"
+          },
+          {
+            "id": "mp_shipment",
+            "name": "Shipment",
+            "theme": "industrial",
+            "image": "assets/maps/mp_shipment.jpg"
+          },
+          {
+            "id": "mp_showdown",
+            "name": "Showdown",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_showdown.jpg"
+          },
+          {
+            "id": "mp_strike",
+            "name": "Strike",
+            "theme": "desert-urban",
+            "image": "assets/maps/mp_strike.jpg"
+          },
+          {
+            "id": "mp_vacant",
+            "name": "Vacant",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_vacant.jpg"
+          }
+        ],
+        "hostArgs": [
+          "-dedicated",
+          "-nosteam",
+          "+set",
+          "net_port",
+          "{port}",
+          "+map_rotate"
+        ],
+        "hostClientArgs": [
+          "-multiplayer",
+          "+connect",
+          "127.0.0.1:{port}"
+        ],
+        "joinArgs": [
+          "-multiplayer",
+          "+connect",
+          "{ip}:{port}"
+        ]
+      }
+    },
+    {
+      "id": "cod4x",
+      "name": "CoD4x",
+      "tagline": "Call of Duty 4 : Modern Warfare en multijoueur",
+      "gameTitle": "Call of Duty 4 Modern Warfare",
+      "gameExeHints": [
+        "iw3mp",
+        "iw3sp"
+      ],
+      "externalDirs": null,
+      "preferredGameExeNames": [],
+      "modExeNames": [
+        "iw3mp.exe"
+      ],
+      "requiredFiles": [
+        "bin/cod4x_021/cod4x_021.dll"
+      ],
+      "party": {
+        "port": 28960,
+        "launchMode": "devmap",
+        "devmapArgs": [
+          "+set",
+          "net_port",
+          "{port}",
+          "+set",
+          "scr_war_timelimit",
+          "{timelimit}",
+          "+set",
+          "scr_war_scorelimit",
+          "{scorelimit}",
+          "+set",
+          "sv_authorizemode",
+          "0",
+          "+devmap",
+          "{map}"
+        ],
+        "defaultMap": "mp_crash",
+        "defaultTimelimit": 0,
+        "defaultScorelimit": 250,
+        "maps": [
+          {
+            "id": "mp_backlot",
+            "name": "Backlot",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_backlot.jpg"
+          },
+          {
+            "id": "mp_bloc",
+            "name": "Bloc",
+            "theme": "industrial",
+            "image": "assets/maps/mp_bloc.jpg"
+          },
+          {
+            "id": "mp_bog",
+            "name": "Bog",
+            "theme": "forest",
+            "image": "assets/maps/mp_bog.jpg"
+          },
+          {
+            "id": "mp_broadcast",
+            "name": "Broadcast",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_broadcast.jpg"
+          },
+          {
+            "id": "mp_carentan",
+            "name": "Carentan",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_carentan.jpg"
+          },
+          {
+            "id": "mp_cargoship",
+            "name": "Cargoship",
+            "theme": "industrial",
+            "image": "assets/maps/mp_cargoship.jpg"
+          },
+          {
+            "id": "mp_citystreets",
+            "name": "Chinatown",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_citystreets.jpg"
+          },
+          {
+            "id": "mp_convoy",
+            "name": "Convoy",
+            "theme": "desert",
+            "image": "assets/maps/mp_convoy.jpg"
+          },
+          {
+            "id": "mp_countdown",
+            "name": "Countdown",
+            "theme": "desert",
+            "image": "assets/maps/mp_countdown.jpg"
+          },
+          {
+            "id": "mp_crash",
+            "name": "Crash",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_crash.jpg"
+          },
+          {
+            "id": "mp_crash_snow",
+            "name": "Crash Winter",
+            "theme": "snow",
+            "image": "assets/maps/mp_crash_snow.jpg"
+          },
+          {
+            "id": "mp_creek",
+            "name": "Creek",
+            "theme": "forest",
+            "image": "assets/maps/mp_creek.jpg"
+          },
+          {
+            "id": "mp_crossfire",
+            "name": "Crossfire",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_crossfire.jpg"
+          },
+          {
+            "id": "mp_farm",
+            "name": "Farm",
+            "theme": "forest",
+            "image": "assets/maps/mp_farm.jpg"
+          },
+          {
+            "id": "mp_killhouse",
+            "name": "Killhouse",
+            "theme": "industrial",
+            "image": "assets/maps/mp_killhouse.jpg"
+          },
+          {
+            "id": "mp_overgrown",
+            "name": "Overgrown",
+            "theme": "forest",
+            "image": "assets/maps/mp_overgrown.jpg"
+          },
+          {
+            "id": "mp_pipeline",
+            "name": "Pipeline",
+            "theme": "industrial",
+            "image": "assets/maps/mp_pipeline.jpg"
+          },
+          {
+            "id": "mp_shipment",
+            "name": "Shipment",
+            "theme": "industrial",
+            "image": "assets/maps/mp_shipment.jpg"
+          },
+          {
+            "id": "mp_showdown",
+            "name": "Showdown",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_showdown.jpg"
+          },
+          {
+            "id": "mp_strike",
+            "name": "Strike",
+            "theme": "desert-urban",
+            "image": "assets/maps/mp_strike.jpg"
+          },
+          {
+            "id": "mp_vacant",
+            "name": "Vacant",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_vacant.jpg"
+          }
+        ],
+        "hostArgs": [
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "net_port",
+          "{port}",
+          "+set",
+          "sv_authorizemode",
+          "0",
+          "+map_rotate"
+        ],
+        "hostClientArgs": [
+          "+connect",
+          "127.0.0.1:{port}"
+        ],
+        "joinArgs": [
+          "+connect",
+          "{ip}:{port}"
+        ]
+      }
+    },
+    {
+      "id": "cod2x",
+      "name": "CoD2x",
+      "tagline": "Call of Duty 2 en multijoueur communautaire",
+      "gameTitle": "Call of Duty 2",
+      "gameExeHints": [
+        "cod2mp_s",
+        "cod2mp"
+      ],
+      "externalDirs": null,
+      "preferredGameExeNames": [],
+      "modExeNames": [
+        "CoD2MP_s.exe"
+      ],
+      "requiredFiles": [
+        "mss32_original.dll"
+      ],
+      "party": {
+        "port": 28960,
+        "launchMode": "devmap",
+        "devmapArgs": [
+          "+set",
+          "net_port",
+          "{port}",
+          "+set",
+          "scr_war_timelimit",
+          "{timelimit}",
+          "+set",
+          "scr_war_scorelimit",
+          "{scorelimit}",
+          "+set",
+          "sv_cracked",
+          "1",
+          "+devmap",
+          "{map}"
+        ],
+        "defaultMap": "mp_carentan",
+        "defaultTimelimit": 0,
+        "defaultScorelimit": 250,
+        "maps": [
+          {
+            "id": "mp_breakout",
+            "name": "Breakout",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_breakout.jpg"
+          },
+          {
+            "id": "mp_brecourt",
+            "name": "Brecourt",
+            "theme": "forest",
+            "image": "assets/maps/mp_brecourt_co2.jpg"
+          },
+          {
+            "id": "mp_burgundy",
+            "name": "Burgundy",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_burgundy.jpg"
+          },
+          {
+            "id": "mp_carentan",
+            "name": "Carentan",
+            "theme": "urban-warm",
+            "image": "assets/maps/mp_carentan.jpg"
+          },
+          {
+            "id": "mp_dawnville",
+            "name": "Dawnville",
+            "theme": "urban",
+            "image": "assets/maps/mp_dawnville.jpg"
+          },
+          {
+            "id": "mp_decoy",
+            "name": "Decoy",
+            "theme": "snow",
+            "image": "assets/maps/mp_decoy.jpg"
+          },
+          {
+            "id": "mp_downtown",
+            "name": "Downtown",
+            "theme": "urban-night",
+            "image": "assets/maps/mp_downtown.jpg"
+          },
+          {
+            "id": "mp_farmhouse",
+            "name": "Farmhouse",
+            "theme": "forest",
+            "image": "assets/maps/mp_farmhouse.jpg"
+          },
+          {
+            "id": "mp_harbor",
+            "name": "Harbor",
+            "theme": "water",
+            "image": "assets/maps/mp_harbor.jpg"
+          },
+          {
+            "id": "mp_leningrad",
+            "name": "Leningrad",
+            "theme": "snow",
+            "image": "assets/maps/mp_leningrad.jpg"
+          },
+          {
+            "id": "mp_matmata",
+            "name": "Matmata",
+            "theme": "desert",
+            "image": "assets/maps/mp_matmata.jpg"
+          },
+          {
+            "id": "mp_railyard",
+            "name": "Railyard",
+            "theme": "industrial",
+            "image": "assets/maps/mp_railyard.jpg"
+          },
+          {
+            "id": "mp_rhine",
+            "name": "Rhine",
+            "theme": "forest",
+            "image": "assets/maps/mp_rhine.jpg"
+          },
+          {
+            "id": "mp_toujane",
+            "name": "Toujane",
+            "theme": "desert-urban",
+            "image": "assets/maps/mp_toujane.jpg"
+          },
+          {
+            "id": "mp_trainstation",
+            "name": "Train Station",
+            "theme": "industrial",
+            "image": "assets/maps/mp_trainstation.jpg"
+          }
+        ],
+        "hostArgs": [
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "net_port",
+          "{port}",
+          "+set",
+          "sv_cracked",
+          "1",
+          "+map_rotate"
+        ],
+        "hostClientArgs": [
+          "+connect",
+          "127.0.0.1:{port}"
+        ],
+        "joinArgs": [
+          "+connect",
+          "{ip}:{port}"
+        ]
+      }
+    },
+    {
+      "id": "ragecoop",
+      "name": "RageCoop",
+      "tagline": "GTA V en coopération : missions et exploration avec vos amis",
+      "gameTitle": "Grand Theft Auto V",
+      "gameExeHints": [
+        "PlayGTAV",
+        "GTA5",
+        "GTAV"
+      ],
+      "externalDirs": null,
+      "preferredGameExeNames": [
+        "GTA5.exe",
+        "GTAV.exe",
+        "PlayGTAV.exe"
+      ],
+      "modExeNames": [],
+      "requiredFiles": [
+        "RageCoop.Client.dll"
+      ],
+      "party": {
+        "port": 4499,
+        "mode": "preset",
+        "presetFile": "Scripts/RageCoop/Data/RageCoop.Client.Settings.xml",
+        "presetRoot": "Settings",
+        "presetField": "LastServerAddress",
+        "presetValue": "{ip}:{port}",
+        "joinHint": "Appuyez sur F9 dans le jeu, puis sur « Connecter »; l’adresse de l’hôte est déjà renseignée.",
+        "serverDir": "RageCoop.Server",
+        "serverExe": "RageCoop.Server.exe",
+        "serverSettingsFile": "Settings.xml",
+        "serverWarmupMs": 6000,
+        "serverSettings": {
+          "Port": "{port}",
+          "KickSpamming": "false",
+          "KickGodMode": "false",
+          "AnnounceSelf": "false",
+          "UseZeroTier": "false",
+          "AutoUpdate": "false"
+        },
+        "hostHint": "Serveur prêt. Appuyez sur F9 dans le jeu, puis sur « Connecter »; l’adresse locale est déjà renseignée.",
+        "serverFields": [
+          {
+            "key": "MaxPlayers",
+            "label": "Max players",
+            "type": "number",
+            "default": 8,
+            "min": 1,
+            "max": 50
+          },
+          {
+            "key": "NpcStreamingDistance",
+            "label": "NPC sync distance",
+            "type": "number",
+            "default": 300,
+            "min": 0,
+            "max": 1000,
+            "step": 50,
+            "hint": "Lower is smoother. 0 turns off NPC syncing entirely."
+          },
+          {
+            "key": "UseVoice",
+            "label": "Voice chat",
+            "type": "bool",
+            "default": true
+          }
+        ],
+        "hostWarmupMs": 6000,
+        "hostFields": [
+          {
+            "key": "MaxPlayers",
+            "label": "Max players",
+            "type": "number",
+            "default": 8,
+            "min": 1,
+            "max": 50
+          },
+          {
+            "key": "NpcStreamingDistance",
+            "label": "NPC sync distance",
+            "type": "number",
+            "default": 300,
+            "min": 0,
+            "max": 1000,
+            "step": 50,
+            "hint": "Lower is smoother. 0 turns off NPC syncing entirely."
+          },
+          {
+            "key": "UseVoice",
+            "label": "Voice chat",
+            "type": "bool",
+            "default": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gtac",
+      "name": "GTA Connected",
+      "tagline": "GTA IV en multijoueur : serveurs et exploration libre",
+      "gameTitle": "Grand Theft Auto IV",
+      "gameExeHints": [
+        "GTAIV",
+        "EFLC"
+      ],
+      "externalDirs": [
+        "%LOCALAPPDATA%/Jack's Mini Network/Grand Theft Auto Connected"
+      ],
+      "preferredGameExeNames": [
+        "GTAIV.exe",
+        "EFLC.exe"
+      ],
+      "modExeNames": [
+        "Launcher.exe"
+      ],
+      "requiredFiles": [],
+      "party": {
+        "mode": "gtac",
+        "port": 22000,
+        "connectTpl": "gtac://connect/{ip}:{port}/gta:iv",
+        "serverTpl": "<!--\r\n\r\n\tPlease see https://wiki.gtaconnected.com/ServerConfiguration for a list of options and information\r\n\r\n-->\r\n\r\n<server>\r\n\t<!-- General Information -->\r\n\t<servername>Default Server</servername>\r\n\t<game>gta:iv</game>\r\n\t<gamemode>Free Roam</gamemode>\r\n\t<serverbrowser>true</serverbrowser>\r\n\t<maxplayers>{maxplayers}</maxplayers>\r\n\t<password></password>\r\n\t<minclientversion>1.7.0</minclientversion>\r\n\t<duplicatenames>false</duplicatenames>\r\n\r\n\r\n\t<!-- Networking -->\r\n\t<port>{port}</port>\r\n\t<httpport>{port}</httpport>\r\n\t<httpserver>true</httpserver>\r\n\t<streaminterval>1000</streaminterval>\r\n\t<syncinterval>30</syncinterval>\r\n\t<syncmethod>interval</syncmethod>\r\n\t<synclocalentities>true</synclocalentities>\r\n\r\n\r\n\t<!-- Element Streaming -->\r\n\t<streamindistance>200</streamindistance>\r\n\t<streamoutdistance>250</streamoutdistance>\r\n\t<pickupstreamindistance>30</pickupstreamindistance>\r\n\t<pickupstreamoutdistance>50</pickupstreamoutdistance>\r\n\r\n\r\n\t<!-- Logging -->\r\n\t<logpath>logs</logpath>\r\n\t<logtimestamp>[%d/%m/%Y - %X]</logtimestamp>\r\n\r\n\r\n\t<!-- GTA IV -->\r\n\t<!-- https://wiki.gtaconnected.com/Resources/GTAIV/GameModes -->\r\n\t<!-- https://wiki.gtaconnected.com/Resources/GTAIV/Episodes -->\r\n\t<iv_gamemode>16</iv_gamemode>\r\n\t<iv_episode>-1</iv_episode>\r\n\r\n\r\n\t<!-- Modules -->\r\n\t<!-- https://wiki.gtaconnected.com/Modules -->\r\n\t<modules>\r\n\t</modules>\r\n\r\n\r\n\t<!-- Global CVars -->\r\n\t<!-- https://wiki.gtaconnected.com/CVars -->\r\n\t<cvar name=\"traffic\" value=\"1\" />\r\n\t<cvar name=\"civilians\" value=\"1\" />\r\n\r\n\r\n\t<!-- Rules -->\r\n\t<!-- https://wiki.gtaconnected.com/ServerRules -->\r\n\t<rule name=\"Owner\" value=\"Nobody\" />\r\n\t<rule name=\"Website\" value=\"https://gtaconnected.com/\" />\r\n\r\n\r\n\t<!-- Resources -->\r\n\t<!-- https://wiki.gtaconnected.com/Resources -->\r\n\t<resources>\r\n\t\t<resource src=\"freeroam\" />\r\n\t</resources>\r\n</server>",
+        "serverFields": [
+          {
+            "key": "maxplayers",
+            "label": "Joueurs maximum",
+            "type": "number",
+            "default": 16,
+            "min": 1,
+            "max": 32
+          }
+        ],
+        "serverDir": "%APPDATA%/NinoGames/gtac-server",
+        "serverExeHints": [
+          "Multi Theft Auto Server",
+          "mta-server",
+          "GTAC Server",
+          "Server"
+        ],
+        "serverSettingsFile": "server.xml"
+      }
+    }
+  ]
+}

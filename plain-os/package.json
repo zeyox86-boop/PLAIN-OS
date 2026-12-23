@@ -1,0 +1,46 @@
+{
+  "name": "plain-os",
+  "version": "0.1.2",
+  "private": true,
+  "productName": "Plain OS",
+  "description": "Interface de console de jeux minimaliste noir et blanc pour Plain OS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist:win": "electron-builder --win --x64",
+    "dist:win:nsis": "electron-builder --win nsis --x64",
+    "dist:win:portable": "electron-builder --win portable --x64"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.nxfrz.plainos",
+    "productName": "Plain OS",
+    "asar": true,
+    "directories": { "output": "release" },
+    "files": ["main.js", "preload.js", "lib/**/*", "renderer/**/*", "package.json"],
+    "win": {
+      "icon": "../brand/logo.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}
