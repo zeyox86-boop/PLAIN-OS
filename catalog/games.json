@@ -1,0 +1,38 @@
+[
+  {
+    "source": "AnkerGames",
+    "title": "The Baby In Yellow",
+    "url": "https://ankergames.net/game/the-baby-in-yellow",
+    "download_url": "https://lien-fictif-ou-reel.zip",
+    "status": "downloaded",
+    "file": "downloads/the-baby-in-yellow.zip",
+    "size": 695100000
+  },
+  {
+    "source": "AnkerGames",
+    "title": "10 Million Pixels",
+    "url": "https://ankergames.net/game/10-million-pixels",
+    "download_url": "https://lien-fictif-ou-reel.zip",
+    "status": "downloaded",
+    "file": "downloads/10-million-pixels.zip",
+    "size": 190800000
+  },
+  {
+    "source": "AnkerGames",
+    "title": "STAGE TOUR",
+    "url": "https://ankergames.net/game/stage-tour",
+    "download_url": "https://lien-fictif-ou-reel.zip",
+    "status": "failed",
+    "file": null,
+    "size": null
+  },
+  {
+    "source": "AnkerGames",
+    "title": "Professor Layton and the New World of Steam",
+    "url": "https://ankergames.net/game/professor-layton-and-the-new-world-of-steam",
+    "download_url": "https://lien-fictif-ou-reel.zip",
+    "status": "failed",
+    "file": null,
+    "size": null
+  }
+]

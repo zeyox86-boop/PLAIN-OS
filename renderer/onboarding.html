@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PlainOS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #1A1A1A;
+      color: #F0F0F0;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+      -webkit-app-region: drag;
+    }
+    .logo {
+      font-size: 36px; font-weight: 700;
+      color: #60CDFF; margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+    .tagline {
+      font-size: 14px; color: #929292;
+      margin-bottom: 40px;
+    }
+    .loader {
+      width: 200px; height: 4px;
+      background: #272727; border-radius: 2px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%; width: 40%;
+      background: #60CDFF;
+      animation: slide 1.5s infinite ease-in-out;
+    }
+    @keyframes slide {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+    .version {
+      position: absolute; bottom: 20px;
+      font-size: 11px; color: #505050;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">PlainOS</div>
+  <div class="tagline">Loading your library…</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+  <div class="version">v1.1.6</div>
+</body>
+</html>

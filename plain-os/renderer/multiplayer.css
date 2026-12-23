@@ -1,0 +1,438 @@
+/* Écrans de jeu NinoGames et réseau EasyTier. */
+
+.multiplayer-heading {
+  align-items: center;
+}
+
+.multiplayer-network-card {
+  margin: 1rem 0 1.6rem;
+  padding: 1.2rem 1.35rem;
+  border: 1px solid #2a333e;
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, #111820, #0d1117);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
+}
+
+.multiplayer-network-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.multiplayer-network-heading h2,
+.multiplayer-members-heading h3 {
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+
+.multiplayer-network-heading .hint {
+  margin: 0.45rem 0 0;
+}
+
+.multiplayer-status-badge,
+.multiplayer-mod-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid #4b5360;
+  border-radius: 999px;
+  color: #c5cbd3;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.045rem;
+  text-transform: uppercase;
+}
+
+.multiplayer-status-badge.is-online,
+.multiplayer-mod-status.is-ready {
+  border-color: rgba(38, 200, 242, 0.62);
+  color: #9cecff;
+  background: rgba(38, 200, 242, 0.08);
+}
+
+.multiplayer-status-badge.is-error {
+  border-color: rgba(255, 90, 103, 0.7);
+  color: #ff9da5;
+  background: rgba(255, 90, 103, 0.08);
+}
+
+.multiplayer-network-actions {
+  margin-block: 0.85rem 0.7rem;
+}
+
+.multiplayer-join-row {
+  display: flex;
+  align-items: end;
+  gap: 0.7rem;
+  max-width: 42rem;
+  margin: 0.8rem 0;
+}
+
+.multiplayer-join-row .field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.multiplayer-join-row input,
+.multiplayer-game-controls input[type="number"],
+.multiplayer-game-controls select {
+  min-height: 2.8rem;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #35404c;
+  border-radius: 0.65rem;
+  background: #080b0f;
+  color: var(--fg);
+}
+
+.multiplayer-join-row button {
+  flex: none;
+}
+
+.multiplayer-error {
+  margin: 0.7rem 0;
+  color: #ff9da5;
+  line-height: 1.45;
+}
+
+.multiplayer-progress {
+  max-width: 45rem;
+  margin-top: 0.8rem;
+}
+
+.multiplayer-progress .hint {
+  margin: 0;
+}
+
+.multiplayer-connected {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #29313a;
+}
+
+.multiplayer-session-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.multiplayer-session-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #2a323d;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.multiplayer-session-summary span {
+  color: var(--muted);
+  font-size: 0.67rem;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.multiplayer-session-summary strong {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.party-code-value {
+  color: #9cecff;
+  font-size: 1rem !important;
+  letter-spacing: 0.08rem;
+  user-select: text;
+}
+
+.multiplayer-game-controls {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(18rem, 2fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.multiplayer-game-controls > .field {
+  margin: 0;
+}
+
+.multiplayer-game-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
+  gap: 0.7rem;
+}
+
+.multiplayer-field {
+  margin: 0;
+  gap: 0.35rem;
+  color: #d4dae1;
+  font-size: 0.75rem;
+  letter-spacing: 0.025rem;
+}
+
+.multiplayer-field input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--accent);
+}
+
+.multiplayer-field small {
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.4;
+}
+
+.multiplayer-game-actions {
+  margin: 0.9rem 0 0.5rem;
+}
+
+.multiplayer-game-hint {
+  min-height: 1.25rem;
+  margin: 0.45rem 0;
+  color: #aeb8c3;
+}
+
+.multiplayer-members {
+  max-width: 58rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #29313a;
+}
+
+.multiplayer-members-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.multiplayer-members-heading h3 {
+  font-size: 0.9rem;
+}
+
+.multiplayer-members-heading > span {
+  min-width: 1.5rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #202833;
+  color: #dbe1e8;
+  text-align: center;
+  font-size: 0.7rem;
+}
+
+.multiplayer-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.multiplayer-member {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #27313b;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.multiplayer-member-avatar {
+  display: grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #202a35;
+  color: #e6edf4;
+  font-weight: 750;
+}
+
+.multiplayer-member-meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.multiplayer-member-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.multiplayer-member-meta span,
+.multiplayer-member-ping {
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.multiplayer-member-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.multiplayer-member-badge {
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  background: #25313d;
+  color: #d8e4ef;
+  font-size: 0.58rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.multiplayer-member-badge.is-self {
+  background: rgba(38, 200, 242, 0.12);
+  color: #9cecff;
+}
+
+.multiplayer-mod-section {
+  margin-top: 1.6rem;
+}
+
+.multiplayer-mod-section .store-section-heading {
+  margin-bottom: 0.4rem;
+}
+
+.multiplayer-mod-section > .hint {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.multiplayer-mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.multiplayer-mod-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 11rem;
+  padding: 0.9rem;
+  border: 1px solid #29323d;
+  border-radius: 0.75rem;
+  background: #0d1117;
+}
+
+.multiplayer-mod-card.is-ready {
+  border-color: #354451;
+  background: linear-gradient(150deg, #101820, #0d1117 65%);
+}
+
+.multiplayer-mod-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.multiplayer-mod-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: -0.025rem;
+}
+
+.multiplayer-mod-game {
+  margin: 0.25rem 0 0;
+  color: #aab4bf;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.multiplayer-mod-status {
+  min-height: 1.5rem;
+  padding-inline: 0.5rem;
+  font-size: 0.55rem;
+  white-space: nowrap;
+}
+
+.multiplayer-mod-tagline,
+.multiplayer-mod-detail,
+.multiplayer-mod-missing {
+  margin: 0.7rem 0 0.45rem;
+  color: #b1bac4;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.multiplayer-mod-detail {
+  color: #8f9aa6;
+}
+
+.multiplayer-mod-missing {
+  color: #bd9c70;
+  overflow-wrap: anywhere;
+}
+
+.multiplayer-mod-launch {
+  align-self: flex-start;
+  min-height: 2.2rem;
+  margin-top: auto;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.68rem;
+}
+
+.multiplayer-footnote {
+  max-width: 82ch;
+  margin: 1.3rem 0 0;
+  color: #77828e;
+  font-size: 0.65rem;
+  line-height: 1.5;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+@media (max-width: 900px) {
+  .multiplayer-session-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .multiplayer-game-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .multiplayer-heading,
+  .multiplayer-network-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .multiplayer-network-card {
+    padding: 0.85rem;
+  }
+  .multiplayer-join-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .multiplayer-session-summary {
+    grid-template-columns: 1fr;
+  }
+  .multiplayer-game-settings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .multiplayer-mod-grid {
+    grid-template-columns: 1fr;
+  }
+  .multiplayer-member {
+    flex-wrap: wrap;
+  }
+}

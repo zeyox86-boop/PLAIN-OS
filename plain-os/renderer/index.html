@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plain OS</title>
+  <link rel="icon" href="assets/logo-mark.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">
+      <img src="assets/logo-mark.png" alt="Plain OS" width="44" height="44" />
+      <span class="brand-name">PLAIN OS</span>
+    </div>
+    <nav id="tabs" aria-label="Sections"></nav>
+    <div id="clock" aria-hidden="true">--:--</div>
+  </header>
+
+  <main id="main">
+    <section class="view" id="view-library" data-view="library" hidden>
+      <h1 class="view-title">Bibliothèque</h1>
+      <div id="games" class="grid" role="list"></div>
+      <p id="library-empty" class="empty" hidden>
+        Aucun jeu. Utilisez « Ajouter un jeu » ou l'onglet Catalogue.
+      </p>
+      <div class="actions">
+        <button class="btn" data-focusable data-action="add-game">Ajouter un jeu</button>
+        <button class="btn btn-ghost" data-focusable data-action="open-catalog">Catalogue</button>
+      </div>
+    </section>
+
+    <section class="view active" id="view-catalog" data-view="catalog">
+      <h1 class="view-title">Catalogue (prototype)</h1>
+      <p class="hint">
+        Le manifeste distant est vide par défaut. Importez votre propre catalogue
+        JSON ; aucun jeu NinoGames n'est fourni ni téléchargé automatiquement.
+      </p>
+      <p id="startup-status" class="hint" aria-live="polite" hidden></p>
+      <div class="actions">
+        <button class="btn" data-focusable data-action="catalog-refresh">Actualiser</button>
+        <button class="btn btn-ghost" data-focusable data-action="catalog-pick">Choisir un manifeste local…</button>
+      </div>
+      <p id="catalog-status" class="hint"></p>
+      <div id="catalog" class="grid" role="list"></div>
+    </section>
+
+    <section class="view" id="view-updates" data-view="updates" hidden>
+      <h1 class="view-title">Mises à jour</h1>
+      <div class="actions">
+        <button class="btn" data-focusable data-action="updates-check">Vérifier</button>
+      </div>
+      <p id="updates-status" class="hint"></p>
+      <div id="updates-list"></div>
+    </section>
+
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <h1 class="view-title">Paramètres</h1>
+      <div class="settings">
+        <label>URL du catalogue <input type="text" data-setting="catalogUrl" data-focusable /></label>
+        <label>URL de version Plain OS <input type="text" data-setting="updateUrl" data-focusable /></label>
+        <label>Dépôt NinoGames (suivi de version) <input type="text" data-setting="ninogamesRepo" data-focusable /></label>
+        <label>Dossier des jeux <input type="text" data-setting="gamesDir" data-focusable /></label>
+      </div>
+      <p id="settings-version" class="hint"></p>
+      <div class="actions">
+        <button class="btn" data-focusable data-action="add-game">Ajouter un jeu</button>
+        <button class="btn btn-ghost" data-focusable data-action="open-power">Éteindre…</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="overlay" hidden>
+    <div class="overlay-box">
+      <h2 id="overlay-title"></h2>
+      <p id="overlay-msg"></p>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <div id="modal" hidden>
+    <div class="modal-box">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="power-menu" hidden>
+    <div class="modal-box">
+      <h2>Alimentation</h2>
+      <div class="actions">
+        <button class="btn" data-focusable data-power="restart-ui">Redémarrer l'interface</button>
+        <button class="btn" data-focusable data-power="quit">Quitter l'interface</button>
+        <button class="btn" data-focusable data-power="reboot">Redémarrer le PC</button>
+        <button class="btn" data-focusable data-power="poweroff">Éteindre le PC</button>
+        <button class="btn btn-ghost" data-focusable data-action="close-power">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' https:;">
+  <title>PlainOS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-controls">
+      <button class="titlebar-btn" id="btn-minimize" title="Minimize">─</button>
+      <button class="titlebar-btn" id="btn-maximize" title="Maximize">☐</button>
+      <button class="titlebar-btn titlebar-close" id="btn-close" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- Layout principal -->
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="PlainOS" onerror="this.style.display='none'">
+        <span>PlainOS</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="discover" title="Discover">
+          <span class="nav-icon">🏠</span>
+        </button>
+        <button class="nav-btn" data-view="search" title="Search">
+          <span class="nav-icon">🔍</span>
+        </button>
+        <button class="nav-btn" data-view="library" title="Library">
+          <span class="nav-icon">📚</span>
+        </button>
+        <button class="nav-btn" data-view="wishlist" title="Wishlist">
+          <span class="nav-icon">⭐</span>
+        </button>
+        <button class="nav-btn" data-view="downloads" title="Downloads">
+          <span class="nav-icon">⬇️</span>
+        </button>
+        <button class="nav-btn" data-view="party" title="Party">
+          <span class="nav-icon">👥</span>
+        </button>
+        <button class="nav-btn" data-view="settings" title="Settings">
+          <span class="nav-icon">⚙️</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav-btn" id="btn-bigpicture" title="Big Picture">🎮</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Barre de recherche -->
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search games…" autocomplete="off">
+        <select id="search-source">
+          <option value="both">Both sources</option>
+          <option value="ankergames">AnkerGames</option>
+          <option value="steamunlocked">SteamRIP</option>
+        </select>
+        <button id="btn-search">Search</button>
+      </div>
+
+      <!-- Vue principale -->
+      <div class="views">
+        <section class="view active" id="view-discover">
+          <h2>Game of the Day</h2>
+          <div class="grid" id="grid-gotd"></div>
+          <h2>Recently Added</h2>
+          <div class="grid" id="grid-recent"></div>
+          <h2>Popular</h2>
+          <div class="grid" id="grid-popular"></div>
+        </section>
+
+        <section class="view" id="view-search">
+          <div class="grid" id="grid-search"></div>
+        </section>
+
+        <section class="view" id="view-library">
+          <h2>Library</h2>
+          <div class="library-list" id="library-list"></div>
+        </section>
+
+        <section class="view" id="view-wishlist">
+          <h2>Wishlist</h2>
+          <div class="grid" id="grid-wishlist"></div>
+        </section>
+
+        <section class="view" id="view-downloads">
+          <h2>Downloads</h2>
+          <div class="downloads-list" id="downloads-list"></div>
+        </section>
+
+        <section class="view" id="view-party">
+          <h2>Multiplayer Party</h2>
+          <div class="party-container">
+            <div class="party-controls">
+              <button id="party-create">Create party</button>
+              <button id="party-join">Join party</button>
+              <button id="party-leave" disabled>Leave</button>
+            </div>
+            <div class="party-info" id="party-info">Not in a party.</div>
+            <div class="party-members" id="party-members"></div>
+            <div class="party-chat">
+              <div id="party-chat-log"></div>
+              <input type="text" id="party-chat-input" placeholder="Message…">
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <h2>Settings</h2>
+          <div class="settings-grid">
+            <div class="setting">
+              <label>Theme</label>
+              <select id="setting-theme">
+                <option value="carbon">Carbon</option>
+                <option value="midnight">Midnight</option>
+                <option value="aurora">Aurora</option>
+                <option value="sunset">Sunset</option>
+                <option value="ocean">Ocean</option>
+                <option value="candy">Candy</option>
+                <option value="galaxy">Galaxy</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label>Accent color</label>
+              <input type="color" id="setting-accent">
+            </div>
+            <div class="setting">
+              <label>Games directory</label>
+              <div class="folder-picker">
+                <input type="text" id="setting-games-dir" readonly>
+                <button id="btn-pick-folder">Browse</button>
+              </div>
+            </div>
+            <div class="setting">
+              <label>
+                <input type="checkbox" id="setting-close-to-tray"> Close to tray
+              </label>
+            </div>
+            <div class="setting">
+              <label>
+                <input type="checkbox" id="setting-auto-update"> Auto update
+              </label>
+            </div>
+            <div class="setting">
+              <label>
+                <input type="checkbox" id="setting-delete-archive"> Delete archive after extract
+              </label>
+            </div>
+            <div class="setting">
+              <label>Language</label>
+              <select id="setting-language">
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button id="btn-export-config">Export config</button>
+            <button id="btn-import-config">Import config</button>
+            <button id="btn-clear-cache">Clear cache</button>
+            <button id="btn-check-updates">Check updates</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Statusbar -->
+  <div class="statusbar">
+    <span id="status-text">Ready</span>
+    <span id="status-version">v1.1.6</span>
+  </div>
+
+  <!-- Modale de jeu -->
+  <div class="modal" id="game-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-hero">
+        <img id="modal-cover" alt="">
+      </div>
+      <div class="modal-body">
+        <h2 id="modal-title"></h2>
+        <p id="modal-version"></p>
+        <p id="modal-genre"></p>
+        <div class="modal-actions">
+          <button id="modal-download">Download</button>
+          <button id="modal-wishlist">⭐ Wishlist</button>
+          <button id="modal-trailer">▶ Trailer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toasts" id="toasts"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

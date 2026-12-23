@@ -1,0 +1,24 @@
+{
+  "name": "Exemple de catalogue Plain OS",
+  "version": "1",
+  "updated": "2026-12-12",
+  "games": [
+    {
+      "id": "exemple-appimage",
+      "title": "Exemple AppImage",
+      "kind": "appimage",
+      "url": "https://example.org/jeux/exemple.AppImage",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "cover": "https://example.org/jeux/couverture.png",
+      "description": "Entrée fictive (example.org) — remplacez-la par vos propres liens.",
+      "source": "exemple"
+    },
+    {
+      "id": "exemple-local",
+      "title": "Exemple local",
+      "kind": "linux",
+      "path": "/home/plain/Games/exemple-local",
+      "description": "Un binaire déjà présent sur la machine : ajouté sans téléchargement."
+    }
+  ]
+}

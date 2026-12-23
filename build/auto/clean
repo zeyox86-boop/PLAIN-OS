@@ -1,0 +1,4 @@
+#!/bin/sh
+# Nettoyage des étapes de construction (conserve config/).
+set -e
+lb clean
